@@ -23,4 +23,6 @@ In that local test, the click handler took 0.080 ms, saving completed in approxi
 
 0.2.1 changes publication metadata, README/settings wording and formatting. Runtime behavior is preserved. The release is built using the installed Windhawk compiler and checked with the official repository validator. Results from the submission's CI and review remain authoritative for additional Windhawk versions and architectures.
 
+The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) passed its initial official checks: changed-file validation, manual-review precheck, and compatibility builds for Windhawk **1.6.1, 1.7.3 and 2.0.0-beta.1**. AI and human review are separate from these successful checks. After applying the same formatter, the runtime token stream matches the tested 0.2.0 source exactly; all 13 setting keys and default values are preserved.
+
 The private Windows thumbnail interface is not guaranteed by Microsoft for third-party applications. No thumbnail-provider registration, video rewriting, Explorer restart or global thumbnail-cache deletion is part of this mod.

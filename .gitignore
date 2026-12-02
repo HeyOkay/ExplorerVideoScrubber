@@ -1,6 +1,7 @@
 /work/
 /outputs/
 /build/
+/HANDOFF.md
 __pycache__/
 *.dll
 *.exe

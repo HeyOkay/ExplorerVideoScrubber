@@ -2,6 +2,8 @@
 
 A Windhawk mod for scrubbing videos **inside their native File Explorer thumbnails**. Move the pointer horizontally across a file: the left edge selects the beginning, the right edge selects the end. No popup player and no audio.
 
+Submitted to the Windhawk catalog: [PR #8242](https://github.com/ramensoftware/windhawk-mods/pull/8242). Review is pending; manual installation is available below.
+
 ![Scrubbing a video inside a native Explorer thumbnail](assets/demo.gif)
 
 The demo uses generated, nonprivate footage in a native Windows ExplorerBrowser view. Its scrub positions are scripted for recording; the normal mod follows the mouse. See [demo provenance](docs/demo.md).
