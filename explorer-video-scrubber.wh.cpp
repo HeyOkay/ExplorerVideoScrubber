@@ -14,6 +14,7 @@
 // @compilerOptions -lole32 -loleaut32 -luuid -lcomctl32 -lgdi32 -lshlwapi -lshell32 -lpsapi -lruntimeobject -lwindowscodecs
 // ==/WindhawkMod==
 
+// clang-format off
 // ==WindhawkModReadme==
 /*
 # Explorer Video Scrubber
@@ -23,8 +24,7 @@ the pointer horizontally: left is the beginning, right is the end. Frames
 replace Explorer's own thumbnail drawing; there are no popup windows or audio.
 The ordinary thumbnail returns when the pointer leaves the item.
 
-![Explorer Video Scrubber
-demo](https://raw.githubusercontent.com/HeyOkay/ExplorerVideoScrubber/main/assets/demo.gif)
+![Explorer Video Scrubber demo](https://raw.githubusercontent.com/HeyOkay/ExplorerVideoScrubber/1c96ff17ccc1fb939088f86ddbd2b87c01eb62d0/assets/demo.gif)
 
 ## Setup
 
@@ -97,29 +97,26 @@ AleksaB98. This mod is an independent implementation.
 /*
 - ffmpegPath: ""
   $name: FFmpeg executable
-  $description: Full path to ffmpeg.exe. ffprobe.exe must be alongside it. Empty
-= automatic lookup.
+  $description: Full path to ffmpeg.exe. ffprobe.exe must be alongside it. Empty = automatic lookup.
 - qualityPreset: sharp
   $name: Preview quality
-  $description: Sets frame size and RAM cache limit. Custom uses the controls
-below. $options:
+  $description: Sets frame size and RAM cache limit. Custom uses the controls below.
+  $options:
     - sharp: Sharp - 512 pixels, 128 MiB
     - balanced: Balanced - 384 pixels, 96 MiB
     - custom: Custom
 - previewMode: fast
   $name: First frame
-  $description: Fast shows the preceding seek-point frame, then refines the
-requested position without reducing resolution. $options:
+  $description: Fast shows the preceding seek-point frame, then refines the requested position without reducing resolution.
+  $options:
     - fast: Fast, then precise
     - precise: Precise immediately
 - hoverDelayMs: 0
   $name: Hover delay (ms)
-  $description: 0-2000. Set to 0 for immediate previews. Updates preserve your
-existing setting.
+  $description: 0-2000. Set to 0 for immediate previews. Updates preserve your existing setting.
 - frameCount: 48
   $name: Sample positions
-  $description: 12-120. More positions give finer scrubbing but take longer to
-prepare.
+  $description: 12-120. More positions give finer scrubbing but take longer to prepare.
 - resolution: 256
   $name: Maximum frame size (pixels)
   $description: 96-512. Used only with the Custom quality profile.
@@ -136,16 +133,15 @@ prepare.
   $name: Timeline in thumbnail
 - middleClick: save
   $name: Middle button
-  $description: Middle-click saves the visible frame to Windows' thumbnail
-cache; Shift+middle-click restores the automatic thumbnail. The video is
-unchanged. Saved thumbnails last until the cache is rebuilt or the file's cache
-identity changes. $options:
+  $description: Middle-click saves the visible frame to Windows' thumbnail cache; Shift+middle-click restores the automatic thumbnail. The video is unchanged. Saved thumbnails last until the cache is rebuilt or the file's cache identity changes.
+  $options:
     - save: Save frame as Windows thumbnail
     - off: Ordinary middle-button action
 - debugLogging: false
   $name: Diagnostic logging
 */
 // ==/WindhawkModSettings==
+// clang-format on
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
