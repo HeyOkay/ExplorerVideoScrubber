@@ -4,9 +4,9 @@ A Windhawk mod for scrubbing videos **inside their native File Explorer thumbnai
 
 Submitted to the Windhawk catalog: [PR #8242](https://github.com/ramensoftware/windhawk-mods/pull/8242). Review is pending; manual installation is available below.
 
-![Scrubbing a video inside a native Explorer thumbnail](assets/demo.gif)
+![Scrubbing and saving a video thumbnail in dark File Explorer](assets/demo-driveclub.gif)
 
-The demo uses generated, nonprivate footage in a native Windows ExplorerBrowser view. Its scrub positions are scripted for recording; the normal mod follows the mouse. See [demo provenance](docs/demo.md).
+The demo records the author's real mouse actions in dark File Explorer using DRIVECLUB footage: horizontal scrubbing, a middle-click, then the saved Windows thumbnail after moving away. See [demo provenance](docs/demo.md) and [footage attribution](assets/ATTRIBUTION.md).
 
 ## Features
 
