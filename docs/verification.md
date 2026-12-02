@@ -1,8 +1,12 @@
 # Verification
 
-## Existing behavioral evidence
+## Manual Explorer checks
 
-The user manually verified the 0.1.4–0.2.0 implementation in real Windows Explorer on Windows 11 x64, with Windhawk 1.7.3:
+Testing uses Windows 11 x64 with Windhawk 1.7.3. The user manually checked the installed 0.2.6 release in real Explorer and reported normal operation and middle-click saving of the displayed frame. Directory transitions and return visits were checked during the preceding 0.2.5 navigation fix; the same late paint attachment and queue input path are retained in 0.2.6.
+
+A scrolling slowdown was also reproduced with Smooth Scroll for Win32 alone, with this mod disabled. The user reported normal scrolling with this mod and Smooth Scroll disabled. The slowdown therefore does not require these two mods to run together.
+
+Earlier manual checks of 0.1.4–0.2.0 covered:
 
 - Inline horizontal video scrubbing, returning to the native thumbnail after leaving.
 - Smooth transitions in a large folder without the earlier jumping or automatic scrolling.
@@ -11,7 +15,7 @@ The user manually verified the 0.1.4–0.2.0 implementation in real Windows Expl
 - Suppression of the native filmstrip and application badge during preview.
 - Middle-click saving the selected frame as the Windows thumbnail, which remained after the mod was disabled.
 
-The transparent-margin change from 0.1.9 was checked in the rendering harness; it did not receive a separate manual confirmation. Shift+middle-click restoration was checked through the actual callback, worker and native cache, rather than a separate manual test.
+Persistence after disabling the mod was not separately repeated for 0.2.6. Transparent margins and Shift+middle-click restoration were verified in rendering/native-cache fixtures rather than through a separate manual confirmation. First visits can still take time to read metadata and decode a frame; no instant-preview guarantee is made.
 
 ## Native cache tests
 
@@ -19,20 +23,30 @@ An isolated generated fixture was used to test actual `IThumbnailStreamCache` wr
 
 In that local test, the click handler took 0.080 ms, saving completed in approximately 244 ms on the worker, and restoring took approximately 521 ms. These are measurements of one fixture on one system, not performance guarantees. The current save path uses the last successfully painted raw frame, even when a newer decoded sample has already become available.
 
-## Publication release
+## Native navigation and painting
 
-0.2.1 changes publication metadata, README/settings wording and formatting. Runtime behavior is preserved. The release is built using the installed Windhawk compiler and checked with the official repository validator. Results from the submission's CI and review remain authoritative for additional Windhawk versions and architectures.
+The event-driven refactor initially failed to show previews, including after directory changes. Local testing exposed native window initialization replacing an early paint subclass. The release observes GUI queues early but installs paint subclasses only after a real UI Automation candidate identifies a ready native view.
 
-The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) passed its initial official checks: changed-file validation, manual-review precheck, and compatibility builds for Windhawk **1.6.1, 1.7.3 and 2.0.0-beta.1**. AI and human review are separate from these successful checks. After applying the same formatter, the runtime token stream matches the tested 0.2.0 source exactly; all 13 setting keys and default values are preserved.
+An automated test navigated an actual Explorer window into another filesystem folder and back. A temporary diagnostic target exercised the existing resolver, decoder and native paint path in each newly created view; displayed frames reached 512 × 288 pixels. Navigation preserved foreground focus and used no injected mouse input. This isolates the native pipeline; it is separate from the user's manual hover checks. The diagnostic target and worker are absent from the release.
 
-The private Windows thumbnail interface is not guaranteed by Microsoft for third-party applications. No thumbnail-provider registration, video rewriting, Explorer restart or global thumbnail-cache deletion is part of this mod.
+A read-only observer of the ordinary 0.2.5 build also recorded actual hovered targets and decoded frames across multiple native view windows during the user's navigation test.
 
-## Review fixes in 0.2.2
+## Input, scrolling and lifecycle regression checks
 
-The sensor now waits for native window events instead of a permanent 16 ms polling loop. A hidden-window regression harness includes the production implementation and intercepts the real `CreateWindowExW` with MinHook. It checks existing and newly created Explorer-shaped window hierarchies, atom class names, navigation invalidation, cancellation and subclass cleanup. These are isolated process-owned fixtures; they do not prove Explorer UI Automation or live thumbnail rendering.
+The sensor waits for native window events instead of a permanent polling loop. A hidden-window harness includes the production implementation and intercepts the real `CreateWindowExW` with MinHook. Its process-owned windows check late paint attachment after constructor-style window-procedure replacement, W/A message queues and pretranslation, descendant coordinates, pointer IDs, cancellation, navigation, cross-window isolation, middle-click consumption, finite binding retries and unload cleanup.
 
-Over a 1500 ms idle interval, all three production worker threads measured 0.000 ms of thread CPU and had no periodic wait completions. A sensor-only signal left the decoder asleep. This measures idle behavior on this system, not seek performance or a general zero-CPU guarantee.
+For 0.2.6, twelve wheel messages retained their exact parameters and reached native dispatch once each. The preview was cancelled immediately. The actual sensor thread entered no hit tests and queued no binding work during the burst, discovered once after the final 140 ms quiet deadline, then returned to event-only idle. Discovery instrumentation counts entry into the production hit-test function and returns an empty fixture candidate; this is not a measurement of live UI Automation latency. Queued binding tasks are also rejected while a new scroll burst is active.
+
+Over a 1500 ms idle interval, all three production worker threads measured 0.000 ms of thread CPU and had no periodic wait completions. A sensor-only signal left the decoder asleep. Stop completed while another GUI thread remained blocked in `GetMessage`, including with an unfinished scroll deadline. These local fixture measurements are not general performance guarantees.
 
 The native-cache transaction now opens the video with `GENERIC_READ` and `FILE_SHARE_READ`. A regression test using that exact guard rejected competing write and delete opens with error 32, while a compatible reader succeeded. Save and restore completed under the guard, an independent process verified their thumbnail pixels at requested sizes 16–2560, and the fixture SHA-256 remained unchanged.
 
-Hidden diagnostic controls, periodic status storage and stored runtime-status writes were removed. Thumbnail saving defaults to off for a fresh installation and remains available through an explicit setting. Existing saved settings are preserved. Live Explorer confirmation of the refactored event path is pending; the earlier manual 0.2.0 results are not presented as a test of 0.2.2.
+Hidden diagnostic controls, periodic status storage and stored runtime-status writes were removed. Thumbnail saving defaults to off for a fresh installation and remains available through an explicit setting. Existing saved settings are preserved.
+
+The private Windows thumbnail interface is not guaranteed by Microsoft for third-party applications. No thumbnail-provider registration, video rewriting, Explorer restart or global thumbnail-cache deletion is part of the mod.
+
+## Build and submission checks
+
+The release passes a strict x64 build using the installed Windhawk compiler with `-Wall -Wextra -Werror`, the official repository validator and whitespace checks. Runtime testing is x64 only.
+
+The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) previously passed changed-file validation, manual-review precheck and compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1 on its earlier 0.2.2 revision. Those results are not presented as CI results for 0.2.6; checks on the latest PR commit are authoritative. Passing checks and AI review do not imply catalog acceptance.
