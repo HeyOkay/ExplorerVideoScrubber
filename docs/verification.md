@@ -2,7 +2,7 @@
 
 ## Manual Explorer checks
 
-Testing uses Windows 11 x64 with Windhawk 1.7.3. The user manually checked the installed 0.2.6 release in real Explorer and reported normal operation and middle-click saving of the displayed frame. Directory transitions and return visits were checked during the preceding 0.2.5 navigation fix; the same late paint attachment and queue input path are retained in 0.2.6.
+Testing uses Windows 11 x64 with Windhawk 1.7.3. The user manually checked the installed 0.2.7 release for scrubbing, directory transitions, middle-click saving, normal scrolling and continued operation after closing and reopening Explorer windows, and confirmed that everything worked. The same late paint attachment and queue input path from the 0.2.5–0.2.6 fixes are retained.
 
 A scrolling slowdown was also reproduced with Smooth Scroll for Win32 alone, with this mod disabled. The user reported normal scrolling with this mod and Smooth Scroll disabled. The slowdown therefore does not require these two mods to run together.
 
@@ -15,7 +15,7 @@ Earlier manual checks of 0.1.4–0.2.0 covered:
 - Suppression of the native filmstrip and application badge during preview.
 - Middle-click saving the selected frame as the Windows thumbnail, which remained after the mod was disabled.
 
-Persistence after disabling the mod was not separately repeated for 0.2.6. Transparent margins and Shift+middle-click restoration were verified in rendering/native-cache fixtures rather than through a separate manual confirmation. First visits can still take time to read metadata and decode a frame; no instant-preview guarantee is made.
+Persistence after disabling the mod was not separately repeated for 0.2.7. Transparent margins and Shift+middle-click restoration were verified in rendering/native-cache fixtures rather than through a separate manual confirmation. First visits can still take time to read metadata and decode a frame; no instant-preview guarantee is made.
 
 ## Native cache tests
 
@@ -45,8 +45,16 @@ Hidden diagnostic controls, periodic status storage and stored runtime-status wr
 
 The private Windows thumbnail interface is not guaranteed by Microsoft for third-party applications. No thumbnail-provider registration, video rewriting, Explorer restart or global thumbnail-cache deletion is part of the mod.
 
+## Thread lifetime regression in 0.2.7
+
+Each message-hook record now retains a synchronization handle to its actual thread object. Discovery retires records for terminated threads instead of treating a remembered numeric thread ID as proof of a live hook. Thread ownership and liveness are checked around installation. Stop unhooks live records, drains callbacks, then closes the retained handles. Cleanup runs during discovery, with no new polling clock or per-input thread-liveness checks.
+
+A deterministic stale-ID fixture placed an exited thread object under a new live thread's key and verified installation for the correct new thread object. A live entry avoided duplicate hook installation and handle opens. Thirty-two real GUI-thread exit/cleanup cycles left the process handle count unchanged at 209. Stop closed every retained registry handle and rejected concurrent registrations after shutdown began.
+
+The production-code queue, paint, binding, middle-click, scroll, idle and shutdown regressions also passed against 0.2.7. Unused queue counters, unused `Probe`/`Resolve` helpers, test-only trace blocks and duplicate includes were removed. The existing `GetWindowSubclass` lookup remains in this release; the decoder and native thumbnail writer are unchanged.
+
 ## Build and submission checks
 
 The release passes a strict x64 build using the installed Windhawk compiler with `-Wall -Wextra -Werror`, the official repository validator and whitespace checks. Runtime testing is x64 only.
 
-The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) passes [changed-file validation and the manual-review precheck](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776067), plus [compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776243), on the 0.2.6 commit `6ba6a218f2654ec5acbfb5f676b258fab366e8c2`. Passing checks and AI review do not imply catalog acceptance.
+The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) previously passed [changed-file validation and the manual-review precheck](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776067), plus [compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776243), on the 0.2.6 commit `6ba6a218f2654ec5acbfb5f676b258fab366e8c2`. Checks on the latest PR commit are authoritative for 0.2.7. Passing checks and AI review do not imply catalog acceptance.

@@ -65,7 +65,7 @@ FFmpeg processes and their decoding buffers consume additional transient memory 
 - A saved frame is a system cache entry, not an embedded poster. Cache cleanup, file renaming or file modification can discard it.
 - Some MPEG-TS positions near the end of a file may fail input seeking; an available nearby frame or the original thumbnail remains.
 
-Versions 0.2.5–0.2.6 were manually checked in real Explorer for scrubbing, directory transitions, normal scrolling and middle-click thumbnail saving. The release retains event-driven discovery, idle worker waits, the read-sharing guard and opt-in saving. Native paint attachment now waits until the view is ready, and discovery pauses during wheel bursts. See [verification](docs/verification.md) for the automated checks and their limits.
+Versions 0.2.5–0.2.7 were manually checked in real Explorer for scrubbing, directory transitions, normal scrolling and middle-click thumbnail saving. Version 0.2.7 also fixes hook tracking across terminated UI threads and was checked after closing and reopening Explorer windows. The release retains event-driven discovery, idle worker waits, the read-sharing guard and opt-in saving. See [verification](docs/verification.md) for the automated checks and their limits.
 
 ## Development
 
