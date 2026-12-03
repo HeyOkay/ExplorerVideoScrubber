@@ -2,7 +2,7 @@
 
 ## Manual Explorer checks
 
-Testing uses Windows 11 x64 with Windhawk 1.7.3. The user manually checked the installed 0.2.7 release for scrubbing, directory transitions, middle-click saving, normal scrolling and continued operation after closing and reopening Explorer windows, and confirmed that everything worked. The same late paint attachment and queue input path from the 0.2.5–0.2.6 fixes are retained.
+Testing uses Windows 11 x64 with Windhawk 1.7.3. The user manually checked the installed 0.2.8 release for scrubbing, directory transitions, middle-click saving, normal scrolling and continued operation after closing and reopening Explorer windows, and confirmed that everything worked as before. The same late paint attachment and queue input path from the 0.2.5–0.2.6 fixes are retained.
 
 A scrolling slowdown was also reproduced with Smooth Scroll for Win32 alone, with this mod disabled. The user reported normal scrolling with this mod and Smooth Scroll disabled. The slowdown therefore does not require these two mods to run together.
 
@@ -15,7 +15,7 @@ Earlier manual checks of 0.1.4–0.2.0 covered:
 - Suppression of the native filmstrip and application badge during preview.
 - Middle-click saving the selected frame as the Windows thumbnail, which remained after the mod was disabled.
 
-Persistence after disabling the mod was not separately repeated for 0.2.7. Transparent margins and Shift+middle-click restoration were verified in rendering/native-cache fixtures rather than through a separate manual confirmation. First visits can still take time to read metadata and decode a frame; no instant-preview guarantee is made.
+Persistence after disabling the mod was not separately repeated for 0.2.8. Transparent margins and Shift+middle-click restoration were verified in rendering/native-cache fixtures rather than through a separate manual confirmation. First visits can still take time to read metadata and decode a frame; no instant-preview guarantee is made.
 
 ## Native cache tests
 
@@ -51,10 +51,18 @@ Each message-hook record now retains a synchronization handle to its actual thre
 
 A deterministic stale-ID fixture placed an exited thread object under a new live thread's key and verified installation for the correct new thread object. A live entry avoided duplicate hook installation and handle opens. Thirty-two real GUI-thread exit/cleanup cycles left the process handle count unchanged at 209. Stop closed every retained registry handle and rejected concurrent registrations after shutdown began.
 
-The production-code queue, paint, binding, middle-click, scroll, idle and shutdown regressions also passed against 0.2.7. Unused queue counters, unused `Probe`/`Resolve` helpers, test-only trace blocks and duplicate includes were removed. The existing `GetWindowSubclass` lookup remains in this release; the decoder and native thumbnail writer are unchanged.
+The production-code queue, paint, binding, middle-click, scroll, idle and shutdown regressions also passed against 0.2.7. Unused queue counters, unused `Probe`/`Resolve` helpers, test-only trace blocks and duplicate includes were removed.
+
+## Public helper boundary in 0.2.8
+
+The queued-input path now calls the mod's own `RenderForWindow` directly. This function was already the fallback and computed the reference data stored by `Attach`. The mod no longer queries that data using `WindhawkUtils::detail::SubclassProcWrapper`; it retains the public `SetWindowSubclassFromAnyThread` and removal helpers.
+
+Apart from the version metadata, this lookup replacement is the only source change from 0.2.7. The decoder, native thumbnail writer, rendering and thread-lifetime fixes are unchanged. Strict compilation and the production-code regression harness pass against this exact 0.2.8 source, including descendant mouse/pointer routing, late painting, middle-click handling, navigation, scroll quieting, stale thread records and callback cleanup. The 32 thread-exit cycles kept the process handle count stable at 215; idle workers had no periodic wakeups during the measured 1500 ms interval. These are fixture results, not a claim that the first video frame is faster.
+
+Before publication, the normal 0.2.8 DLL and matching source were installed locally and independently verified, with all 13 saved settings preserved. The user then confirmed normal operation in Explorer.
 
 ## Build and submission checks
 
 The release passes a strict x64 build using the installed Windhawk compiler with `-Wall -Wextra -Werror`, the official repository validator and whitespace checks. Runtime testing is x64 only.
 
-The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) previously passed [changed-file validation and the manual-review precheck](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776067), plus [compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776243), on the 0.2.6 commit `6ba6a218f2654ec5acbfb5f676b258fab366e8c2`. Checks on the latest PR commit are authoritative for 0.2.7. Passing checks and AI review do not imply catalog acceptance.
+The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) previously passed [changed-file validation and the manual-review precheck](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776067), plus [compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776243), on the 0.2.6 commit `6ba6a218f2654ec5acbfb5f676b258fab366e8c2`. Checks on the latest PR commit are authoritative for 0.2.8. Passing checks and AI review do not imply catalog acceptance.
