@@ -2,7 +2,7 @@
 
 A Windhawk mod for scrubbing videos **inside their native File Explorer thumbnails**. Move the pointer horizontally across a file: the left edge selects the beginning, the right edge selects the end. No popup player and no audio.
 
-Submitted to the Windhawk catalog: [PR #8242](https://github.com/ramensoftware/windhawk-mods/pull/8242). Review is pending; manual installation is available below.
+The original Explorer version was accepted in [PR #8242](https://github.com/ramensoftware/windhawk-mods/pull/8242). Version 0.2.9 adds native Windows file-dialog support and an application picker in the mod's settings.
 
 ![Scrubbing and saving a video thumbnail in dark File Explorer](assets/demo-driveclub.gif)
 
@@ -24,12 +24,43 @@ The demo records the author's real mouse actions in dark File Explorer using DRI
 - [Windhawk](https://windhawk.net/).
 - [FFmpeg](https://ffmpeg.org/download.html): both `ffmpeg.exe` and `ffprobe.exe` are required. FFmpeg is a separate dependency and is not included in this repository.
 
-Until the mod is accepted into the Windhawk catalog:
+To build the source manually:
 
 1. In Windhawk, choose **Create a new mod**.
 2. Replace the editor contents with [explorer-video-scrubber.wh.cpp](explorer-video-scrubber.wh.cpp) and compile.
 3. Open the mod's settings and set **FFmpeg executable** to its full path, for example `D:\Dev\ffmpeg\bin\ffmpeg.exe`. `ffprobe.exe` should be alongside it. An empty setting searches PATH and WinGet Links.
 4. Open an ordinary filesystem folder in Explorer and select Medium, Large or Extra large icons.
+
+## Standard Open/Save dialogs
+
+On **Windhawk 2.0 beta 1 or newer**, enable the mod and open **Settings →
+Additional target applications** at the bottom of the page. Choose a running 64-bit application from the
+dropdown, or enter its executable name, then apply the list. Fully exit and
+reopen that application, including its background processes, before testing.
+
+The control edits Windhawk's actual **Custom process inclusion list** and keeps
+existing entries. The Advanced tab remains available for manual configuration
+and older Windhawk versions. Explorer is the default preview target; a small
+settings-only branch also runs in `windhawk-ui.exe` to display this control.
+It does not initialize video preview in Windhawk itself. Disabling the mod or
+excluding the Windhawk UI process hides the control. Applications are included
+only when selected explicitly.
+
+Use Medium, Large or Extra large icons in an ordinary filesystem folder.
+Application-specific file pickers, 32-bit applications and virtual folders
+are excluded. Reopen an existing dialog after enabling the mod, especially
+for embedded Shell browser hosts. Preview workers start when a native file
+view appears, and each process has its own RAM cache.
+
+If the host cannot initialize UI Automation, discovery falls back to native
+MSAA item names and bounds. It does not select files or scroll the view.
+
+During development, installed builds were manually checked in Chrome's Open
+dialog: horizontal scrubbing, folder navigation and closing/reopening the
+dialog work, with normal file selection and scrolling. The user also confirmed
+that the settings picker saves its selection and preview works after restarting
+Chrome. Runtime captures confirmed both UI Automation and the MSAA fallback in
+actual Chrome dialog processes. Save dialogs and other hosts remain unverified.
 
 ## Controls
 
@@ -70,6 +101,16 @@ Versions 0.2.5–0.2.8 were manually checked in real Explorer for scrubbing, dir
 ## Development
 
 `tools/build.ps1` builds with an existing Windhawk installation; it installs nothing. `.clang-format` follows the official mod repository style. The official Windhawk submission contains only the `.wh.cpp` file; its embedded README links to the GIF hosted here.
+
+Run `node tests/process-picker.test.cjs` to exercise the embedded settings
+script's selection, configuration messages, conflicts and cleanup. This uses a
+small simulated DOM and host; it supplements live Windhawk testing.
+
+Manual dialog checks should cover navigation, close/reopen, unchanged file
+selection and middle-button behavior, plus a regression check in Explorer.
+Check DPI-unaware, system-aware and per-monitor-aware hosts at 100%, 150% and
+200%, including movement between monitors. The hidden native DPI fixture was
+run at the development monitor's actual 125%; it does not replace that matrix.
 
 ## Credits and license
 

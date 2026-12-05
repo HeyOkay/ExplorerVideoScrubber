@@ -61,8 +61,54 @@ Apart from the version metadata, this lookup replacement is the only source chan
 
 Before publication, the normal 0.2.8 DLL and matching source were installed locally and independently verified, with all 13 saved settings preserved. The user then confirmed normal operation in Explorer.
 
+## Native file dialogs and application selection in 0.2.9
+
+Development builds were installed and tested before preparing the 0.2.9 update.
+On Windows 11 x64, the user confirmed Chrome's native Open dialog scrubs videos,
+continues after changing folders and closing/reopening the dialog, and leaves
+ordinary selection and scrolling working. After upgrading the host to Windhawk
+2.0 beta 1, the user confirmed previews in Explorer and Chrome and normal shell
+appearance. The application picker was then checked in the actual Windhawk UI:
+the selected list persisted, and preview worked after restarting Chrome.
+
+Read-only runtime observations verified the exact installed DLL, live workers,
+and both UI Automation and the MSAA fallback in Chrome dialog processes. The
+UI-only branch creates no preview App or FFmpeg workers in Windhawk. Its process
+enumeration worker is woken by settings requests and otherwise waits on events.
+The original decoder, frame cache, painting and thumbnail-save functions remain
+unchanged from 0.2.8.
+
+The native Shell-view fixture passed lazy first-dialog creation, borrowed view
+tracking, owner-thread/property guards, destruction, shutdown and native
+delegation after shutdown. The Explorer-preseed fixture passed its lifecycle
+assertions but failed its final unchanged-foreground assertion; that run is not
+reported as a complete pass. The hidden DPI fixture passed 194 checks on the
+development monitor at 125%, including unaware/system/per-monitor-aware callers.
+MSAA helper tests passed 99 assertions covering API failures, geometry, bounded
+parent traversal and resource cleanup. The input/scroll/thread/idle harness also
+passed against the development implementation.
+
+The native settings-host fixture checked early callbacks, event coalescing,
+idle blocking, unregister ordering, busy-worker shutdown and handle cleanup.
+The published Node tests extract the actual embedded script and cover selection,
+acknowledged writes and readback, conflicts, failed writes, remounting and late
+listener cleanup. Review found a delayed explicit reload could erase newer draft
+edits; a revision guard fixes it, with regression cases for additions and removals.
+
+The final 0.2.9 source and DLL were installed locally and independently matched
+to the release candidate. The user checked reloading and editing the draft list
+after the review fix, retaining Chrome and Photoshop. After requesting the picker
+at the bottom of the settings page, the user confirmed that final placement on
+the rebuilt and installed candidate. The 12 script tests also assert that order.
+
+Live Save dialogs, other applications, mixed-monitor DPI and additional scale
+factors have not been verified. MSAA is selected when UI Automation initialization
+fails; individual UIA hit-test failures do not switch backends. These limits are
+distinct from the verified Chrome Open-dialog behavior. The picker uses guarded
+Windhawk UI selectors tested with 2.0 beta 1; future UI changes may need an update.
+
 ## Build and submission checks
 
 The release passes a strict x64 build using the installed Windhawk compiler with `-Wall -Wextra -Werror`, the official repository validator and whitespace checks. Runtime testing is x64 only.
 
-The [Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) previously passed [changed-file validation and the manual-review precheck](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776067), plus [compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776243), on the 0.2.6 commit `6ba6a218f2654ec5acbfb5f676b258fab366e8c2`. Checks on the latest PR commit are authoritative for 0.2.8. Passing checks and AI review do not imply catalog acceptance.
+The [original Windhawk submission](https://github.com/ramensoftware/windhawk-mods/pull/8242) previously passed [changed-file validation and the manual-review precheck](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776067), plus [compatibility builds for Windhawk 1.6.1, 1.7.3 and 2.0.0-beta.1](https://github.com/ramensoftware/windhawk-mods/actions/runs/46925776243), on the 0.2.6 commit `6ba6a218f2654ec5acbfb5f676b258fab366e8c2`. Those historical results do not establish compatibility of 0.2.9; checks on the update PR's current head are authoritative. Passing checks and AI review do not imply catalog acceptance.
