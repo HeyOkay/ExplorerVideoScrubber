@@ -107,6 +107,32 @@ fails; individual UIA hit-test failures do not switch backends. These limits are
 distinct from the verified Chrome Open-dialog behavior. The picker uses guarded
 Windhawk UI selectors tested with 2.0 beta 1; future UI changes may need an update.
 
+## Review fixes in the 0.2.9 candidate
+
+Common dialogs now bind only through their tracked native Shell view. The
+`DialogFolder` compatibility probe and its `WM_USER + 7` messages were removed.
+If optional Shell-view prewarming fails in Explorer, tracking is disabled and
+the mod continues using its primary `IShellWindows` binding path. The application
+picker and the version number remain unchanged.
+
+Four targeted native regression cases passed against this candidate: preseeded
+and lazy first-dialog binding, forced hook-registration failure during Explorer
+initialization, and initial same-address/different-signature rejection before
+any hook is registered. Production dialog binding marshaled the exact native
+folder while sending zero private probe messages; missing or disabled tracking
+rejected binding safely. The fault-injected initialization retained the App and
+returned success, existing native hooks continued to delegate, and Explorer's
+browser-binding path remained reachable. These use owned hidden windows and
+documented test instrumentation; they do not replace application testing.
+
+The exact rebuilt DLL and matching source were installed locally, preserving
+all 13 settings and the selected application list. Read-only observations
+confirmed the new DLL in Explorer, Windhawk and a Chrome native dialog, with
+successful folder binding and live workers. The user then confirmed working
+previews in Explorer and Chrome and a stable VPN. The strict build and all 12
+embedded-script tests passed. This candidate does not change the decoder,
+painting, frame cache or middle-click thumbnail writer.
+
 ## Build and submission checks
 
 The release passes a strict x64 build using the installed Windhawk compiler with `-Wall -Wextra -Werror`, the official repository validator and whitespace checks. Runtime testing is x64 only.
