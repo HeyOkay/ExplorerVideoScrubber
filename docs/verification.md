@@ -129,7 +129,7 @@ The exact rebuilt DLL and matching source were installed locally, preserving
 all 13 settings and the selected application list. Read-only observations
 confirmed the new DLL in Explorer, Windhawk and a Chrome native dialog, with
 successful folder binding and live workers. The user then confirmed working
-previews in Explorer and Chrome and a stable VPN. The strict build and all 12
+previews in Explorer and Chrome. The strict build and all 12
 embedded-script tests passed. This candidate does not change the decoder,
 painting, frame cache or middle-click thumbnail writer.
 
