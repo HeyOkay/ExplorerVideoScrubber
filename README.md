@@ -2,7 +2,7 @@
 
 A Windhawk mod for scrubbing videos **inside their native File Explorer thumbnails**. Move the pointer horizontally across a file: the left edge selects the beginning, the right edge selects the end. No popup player and no audio.
 
-The original Explorer version was accepted in [PR #8242](https://github.com/ramensoftware/windhawk-mods/pull/8242). Version 0.2.9 adds native Windows file-dialog support and an application picker in the mod's settings.
+The original Explorer version was accepted in [PR #8242](https://github.com/ramensoftware/windhawk-mods/pull/8242). Version 0.2.9 adds native Windows file-dialog support in applications selected through Windhawk's Advanced settings.
 
 ![Scrubbing and saving a video thumbnail in dark File Explorer](assets/demo-driveclub.gif)
 
@@ -33,18 +33,22 @@ To build the source manually:
 
 ## Standard Open/Save dialogs
 
-On **Windhawk 2.0 beta 1 or newer**, enable the mod and open **Settings →
-Additional target applications** at the bottom of the page. Choose a running 64-bit application from the
-dropdown, or enter its executable name, then apply the list. Fully exit and
-reopen that application, including its background processes, before testing.
+To enable previews in another 64-bit application:
 
-The control edits Windhawk's actual **Custom process inclusion list** and keeps
-existing entries. The Advanced tab remains available for manual configuration
-and older Windhawk versions. Explorer is the default preview target; a small
-settings-only branch also runs in `windhawk-ui.exe` to display this control.
-It does not initialize video preview in Windhawk itself. Disabling the mod or
-excluding the Windhawk UI process hides the control. Applications are included
-only when selected explicitly.
+1. Enable the mod and open its **Advanced** tab in Windhawk.
+2. Find **Custom process inclusion list** and add the application's executable
+   name, for example `chrome.exe`. Keep any existing entries that you still use.
+3. Apply the change, then fully exit and reopen the application, including its
+   background processes. Closing only its visible window may not be enough.
+4. Open the application's standard Windows **Open** or **Save** dialog, go to
+   a folder with videos and select Medium, Large or Extra large icons. In Chrome,
+   **Ctrl+O** opens the standard Open dialog.
+
+Preview settings, including the FFmpeg path and middle-button action, are shared
+across the selected applications.
+
+Existing custom inclusion entries are retained when updating. Explorer is the
+default preview target; other applications require explicit inclusion.
 
 Use Medium, Large or Extra large icons in an ordinary filesystem folder.
 Application-specific file pickers, 32-bit applications and virtual folders
@@ -58,9 +62,11 @@ MSAA item names and bounds. It does not select files or scroll the view.
 During development, installed builds were manually checked in Chrome's Open
 dialog: horizontal scrubbing, folder navigation and closing/reopening the
 dialog work, with normal file selection and scrolling. The user also confirmed
-that the settings picker saves its selection and preview works after restarting
-Chrome. Runtime captures confirmed both UI Automation and the MSAA fallback in
-actual Chrome dialog processes. Save dialogs and other hosts remain unverified.
+that preview works after restarting Chrome. Runtime captures confirmed both
+UI Automation and the MSAA fallback in actual Chrome dialog processes.
+The final installed 0.2.9 candidate was checked for preserved Advanced entries,
+scrubbing and middle-click thumbnail saving in Explorer and Chrome.
+Save dialogs and other hosts remain unverified.
 
 ## Controls
 
@@ -101,10 +107,6 @@ Versions 0.2.5–0.2.8 were manually checked in real Explorer for scrubbing, dir
 ## Development
 
 `tools/build.ps1` builds with an existing Windhawk installation; it installs nothing. `.clang-format` follows the official mod repository style. The official Windhawk submission contains only the `.wh.cpp` file; its embedded README links to the GIF hosted here.
-
-Run `node tests/process-picker.test.cjs` to exercise the embedded settings
-script's selection, configuration messages, conflicts and cleanup. This uses a
-small simulated DOM and host; it supplements live Windhawk testing.
 
 Manual dialog checks should cover navigation, close/reopen, unchanged file
 selection and middle-button behavior, plus a regression check in Explorer.

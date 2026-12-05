@@ -61,77 +61,56 @@ Apart from the version metadata, this lookup replacement is the only source chan
 
 Before publication, the normal 0.2.8 DLL and matching source were installed locally and independently verified, with all 13 saved settings preserved. The user then confirmed normal operation in Explorer.
 
-## Native file dialogs and application selection in 0.2.9
+## Native file dialogs in 0.2.9
 
-Development builds were installed and tested before preparing the 0.2.9 update.
-On Windows 11 x64, the user confirmed Chrome's native Open dialog scrubs videos,
-continues after changing folders and closing/reopening the dialog, and leaves
-ordinary selection and scrolling working. After upgrading the host to Windhawk
-2.0 beta 1, the user confirmed previews in Explorer and Chrome and normal shell
-appearance. The application picker was then checked in the actual Windhawk UI:
-the selected list persisted, and preview worked after restarting Chrome.
+Additional 64-bit applications are configured through Windhawk's standard
+**Advanced > Custom process inclusion list**. The default process metadata
+contains only Explorer. Existing custom inclusion entries and preview settings
+are preserved when updating. The version remains 0.2.9.
 
-Read-only runtime observations verified the exact installed DLL, live workers,
-and both UI Automation and the MSAA fallback in Chrome dialog processes. The
-UI-only branch creates no preview App or FFmpeg workers in Windhawk. Its process
-enumeration worker is woken by settings requests and otherwise waits on events.
-The original decoder, frame cache, painting and thumbnail-save functions remain
-unchanged from 0.2.8.
+The exact final source and DLL were installed locally and independently matched
+to the candidate. All 13 settings and the existing `chrome.exe` inclusion entry
+were preserved. The user confirmed the Advanced entry, working previews and
+middle-click thumbnail saving in Explorer and Chrome. Earlier live Chrome
+checks also covered folder navigation, closing/reopening the dialog and normal
+file selection and scrolling.
+
+Read-only observations confirmed the exact new DLL and initialized, live
+workers in Explorer and Chrome, with successful folder binding and hovered
+targets. Development captures exercised both UI Automation and the MSAA fallback
+in Chrome dialog processes. The original decoder, frame cache, painting and
+thumbnail-save functions remain unchanged from 0.2.8.
 
 The native Shell-view fixture passed lazy first-dialog creation, borrowed view
 tracking, owner-thread/property guards, destruction, shutdown and native
-delegation after shutdown. The Explorer-preseed fixture passed its lifecycle
-assertions but failed its final unchanged-foreground assertion; that run is not
-reported as a complete pass. The hidden DPI fixture passed 194 checks on the
-development monitor at 125%, including unaware/system/per-monitor-aware callers.
-MSAA helper tests passed 99 assertions covering API failures, geometry, bounded
-parent traversal and resource cleanup. The input/scroll/thread/idle harness also
-passed against the development implementation.
-
-The native settings-host fixture checked early callbacks, event coalescing,
-idle blocking, unregister ordering, busy-worker shutdown and handle cleanup.
-The published Node tests extract the actual embedded script and cover selection,
-acknowledged writes and readback, conflicts, failed writes, remounting and late
-listener cleanup. Review found a delayed explicit reload could erase newer draft
-edits; a revision guard fixes it, with regression cases for additions and removals.
-
-The final 0.2.9 source and DLL were installed locally and independently matched
-to the release candidate. The user checked reloading and editing the draft list
-after the review fix, retaining Chrome and Photoshop. After requesting the picker
-at the bottom of the settings page, the user confirmed that final placement on
-the rebuilt and installed candidate. The 12 script tests also assert that order.
-
-Live Save dialogs, other applications, mixed-monitor DPI and additional scale
-factors have not been verified. MSAA is selected when UI Automation initialization
-fails; individual UIA hit-test failures do not switch backends. These limits are
-distinct from the verified Chrome Open-dialog behavior. The picker uses guarded
-Windhawk UI selectors tested with 2.0 beta 1; future UI changes may need an update.
-
-## Review fixes in the 0.2.9 candidate
+delegation after shutdown. An earlier Explorer-preseed run passed its lifecycle
+assertions but failed its final unchanged-foreground assertion; that run was not
+counted as a complete pass. Later targeted preseeded and lazy binding cases
+passed. The hidden DPI fixture passed 194 checks at the development monitor's
+125% scale. MSAA helper tests passed 99 assertions covering API failures,
+geometry, bounded parent traversal and resource cleanup. The input, scroll,
+thread and idle harness also passed against the development implementation.
+These are earlier results for unchanged code, not a claim that the full matrix
+was rerun for the final candidate.
 
 Common dialogs now bind only through their tracked native Shell view. The
 `DialogFolder` compatibility probe and its `WM_USER + 7` messages were removed.
 If optional Shell-view prewarming fails in Explorer, tracking is disabled and
-the mod continues using its primary `IShellWindows` binding path. The application
-picker and the version number remain unchanged.
+the mod continues using its primary `IShellWindows` binding path.
 
-Four targeted native regression cases passed against this candidate: preseeded
-and lazy first-dialog binding, forced hook-registration failure during Explorer
-initialization, and initial same-address/different-signature rejection before
-any hook is registered. Production dialog binding marshaled the exact native
-folder while sending zero private probe messages; missing or disabled tracking
-rejected binding safely. The fault-injected initialization retained the App and
-returned success, existing native hooks continued to delegate, and Explorer's
-browser-binding path remained reachable. These use owned hidden windows and
-documented test instrumentation; they do not replace application testing.
+Four targeted native cases passed for these binding fixes: preseeded and lazy
+first-dialog binding, forced hook-registration failure during initialization,
+and initial signature-alias rejection before hook registration. The final
+candidate passed a strict x64 build and the initialization/delegation regression
+again after the lifecycle simplification. The fault-injected initialization
+retained the App and returned success, registered native hooks continued to
+delegate, and Explorer's browser-binding path remained reachable. These tests
+use owned hidden windows and documented instrumentation; they supplement the
+user's live application checks.
 
-The exact rebuilt DLL and matching source were installed locally, preserving
-all 13 settings and the selected application list. Read-only observations
-confirmed the new DLL in Explorer, Windhawk and a Chrome native dialog, with
-successful folder binding and live workers. The user then confirmed working
-previews in Explorer and Chrome. The strict build and all 12
-embedded-script tests passed. This candidate does not change the decoder,
-painting, frame cache or middle-click thumbnail writer.
+Live Save dialogs, other applications, mixed-monitor DPI and additional scale
+factors remain unverified. MSAA is selected when UI Automation initialization
+fails; individual UIA hit-test failures do not switch backends.
 
 ## Build and submission checks
 
